@@ -1,0 +1,68 @@
+# Agent 7 — Main Configuration
+
+agent:
+  name: "Agent 7"
+  description: "Internal org super-agent with self-learning memory"
+  version: "0.1.0"
+
+models:
+  default: "claude-sonnet-4-20250514"
+  complex: "claude-opus-4-20250514"
+  fast: "claude-haiku-4-5-20251001"
+
+memory:
+  # Sensory buffer (Layer 0)
+  sensory_ttl_seconds: 300
+
+  # Working memory (Layer 1)
+  working_memory_ttl_seconds: 7200
+  max_attention_slots: 7
+  max_recent_turns: 10
+
+  # Episodic memory (Layer 2)
+  episode_extraction_max_per_session: 5
+
+  # Context window
+  max_context_tokens: 180000
+  token_budget:
+    system_prompt: 2000
+    conversation_history: 20000
+    rag_results: 40000
+    kg_context: 10000
+    tool_descriptions: 8000
+    user_message: 100000
+
+  # Decay parameters
+  decay_rates:
+    episodic: 0.05
+    semantic: 0.005
+    procedural: 0.01
+    predictive: 0.03
+  gc_retention_threshold: 0.1
+  dormant_threshold: 0.7
+  fading_threshold: 0.3
+
+  # Embedding
+  embedding_model: "text-embedding-3-small"
+  embedding_dimensions: 1536
+
+retrieval:
+  max_results: 15
+  rrf_constant: 60
+  strategy_weights:
+    vector: 1.0
+    graph: 0.8
+    temporal: 0.7
+    social: 0.6
+    procedural: 0.5
+    meta: 0.3
+
+rate_limiting:
+  messages_per_minute: 20
+  max_concurrent_sessions: 50
+
+qdrant:
+  collections:
+    episodic: "agent7_episodic"
+    semantic: "agent7_semantic"
+    procedural: "agent7_procedural"

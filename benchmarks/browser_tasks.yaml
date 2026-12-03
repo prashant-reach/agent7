@@ -1,0 +1,87 @@
+# Agent 7 browser benchmark — the acceptance suite for the autonomy plan.
+# Run: .venv/bin/python scripts/run_browser_benchmark.py [--ids 1,2,3] [--runs 3]
+# Success = the judge model marks the task complete AND a human spot-check
+# agrees; every task is run 3x. Tasks marked `handoff: true` are expected
+# to need the requester once (captcha / OTP / confirm).
+tasks:
+  - id: 1
+    goal: "Fill Quinn's questionnaire (PDF attached to his latest email) into its web form, then submit it."
+    tags: [forms, email]
+    handoff: false
+  - id: 2
+    goal: "Submit the Typeform at {typeform_url} using rows from the sheet {sheet_url}."
+    tags: [forms]
+  - id: 3
+    goal: "Log into tl;dv and turn on auto-record for calendar meetings in workspace settings."
+    tags: [login, settings]
+  - id: 4
+    goal: "Download last month's invoice PDF from {vendor_portal_url} and report its total."
+    tags: [login, download]
+  - id: 5
+    goal: "Book a 30-minute slot on {calendly_url} on a weekday afternoon next week that is free on Alex's calendar."
+    tags: [booking]
+  - id: 6
+    goal: "Complete the vendor onboarding form at {onboarding_url} with Acme's company details."
+    tags: [forms, multi-page]
+  - id: 7
+    goal: "Open the Notion page {notion_url} and set its Status to Done."
+    tags: [login, settings]
+  - id: 8
+    goal: "Add a row (today's date, 'benchmark', 42) to the Google Sheet {sheet_url} through the web UI."
+    tags: [forms]
+  - id: 9
+    goal: "Upload {file_path} to the partner portal at {portal_url} under Documents."
+    tags: [login, upload]
+  - id: 10
+    goal: "Look up 'Acme Technologies' on the MCA master-data portal and report the CIN and status."
+    tags: [public, extract]
+    handoff: true
+  - id: 11
+    goal: "Register Alex and Jordan for the webinar at {webinar_url}."
+    tags: [forms]
+  - id: 12
+    goal: "Change the topic of Slack channel #meeting-notes to 'MoMs, approved by Alex' via the Slack web app."
+    tags: [login, settings]
+  - id: 13
+    goal: "Check the status of order {order_id} on {shop_url} and report ETA."
+    tags: [login, extract]
+  - id: 14
+    goal: "Complete the multi-step KYC-style demo form at {demo_form_url} with test data."
+    tags: [forms, multi-page]
+  - id: 15
+    goal: "Compare the pricing pages of {url_a} and {url_b}; return a table of plans and monthly prices."
+    tags: [extract]
+  - id: 16
+    goal: "Export last week's report from {analytics_url} as CSV and report the top-line number."
+    tags: [login, download]
+  - id: 17
+    goal: "RSVP 'yes' to the event invite at {event_url} for hello@example.com."
+    tags: [forms]
+  - id: 18
+    goal: "File a support ticket with {vendor} at {support_url}: subject 'Invoice mismatch', body from {notes_url}."
+    tags: [forms]
+  - id: 19
+    goal: "At the registrar {registrar_url}, read the renewal date for example.com (read-only)."
+    tags: [login, extract]
+  - id: 20
+    goal: "Draft a job post for 'Founding Engineer' on {listing_url} from {jd_url}; stop before publishing."
+    tags: [forms]
+  - id: 21
+    goal: "On amazon.in, order 2× {product} to the office address with the saved payment method; confirm with me before placing; report the order number."
+    tags: [purchase, login]
+    handoff: true
+  - id: 22
+    goal: "Email {vendor_a}, {vendor_b}, {vendor_c} for a quote on {item}; chase non-responders after 2 days; compile replies into a comparison."
+    tags: [email, multi-day]
+  - id: 23
+    goal: "Book a table for 4 at {restaurant} on Friday 8 pm (Zomato/Dineout); confirm the booking back to me."
+    tags: [booking]
+    handoff: true
+  - id: 24
+    goal: "Book a train ticket on irctc.co.in: {from} to {to} on {date}, {class}, for {passenger}; confirm with me before paying; report the PNR."
+    tags: [booking, purchase, login]
+    handoff: true
+  - id: 25
+    goal: "Watch the price of {product_url}; when it drops below ₹{threshold}, tell me — and if it drops below ₹{buy_threshold}, order it after confirming with me."
+    tags: [watch, purchase]
+    handoff: true

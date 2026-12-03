@@ -1,0 +1,30 @@
+FROM python:3.12-slim AS base
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc libpq-dev curl && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml ./
+RUN pip install --no-cache-dir "."
+
+# Browser agent: Chromium + its system deps, installed to a shared path the
+# non-root runtime user can read (Playwright defaults to ~/.cache, which the
+# build-time root user would own). ~350 MB; ARM64 wheels/binaries exist.
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN playwright install --with-deps chromium && chmod -R a+rX /ms-playwright
+
+COPY agent7/ agent7/
+COPY config/ config/
+
+RUN useradd --create-home appuser && mkdir -p /data/browser && chown -R appuser /data/browser
+USER appuser
+
+# Railway injects PORT dynamically; default to 8080 for local use
+ENV PORT=8080
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:${PORT}/health || exit 1
+
+CMD ["sh", "-c", "python -m uvicorn agent7.main:app --host 0.0.0.0 --port ${PORT}"]

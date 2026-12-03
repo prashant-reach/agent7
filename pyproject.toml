@@ -1,0 +1,131 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["agent7*"]
+
+[project]
+name = "agent7"
+version = "0.1.0"
+description = "An AI Chief of Staff for your team: lives in Slack, works across email, calendar, docs and the web, and remembers."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+keywords = ["ai-agent", "slack-bot", "chief-of-staff", "llm", "memory", "browser-automation"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: FastAPI",
+    "Topic :: Office/Business",
+]
+
+dependencies = [
+    # Core Agent
+    "anthropic>=0.40.0",
+
+    # Web Framework
+    "fastapi>=0.100.0",
+    "uvicorn[standard]>=0.30.0",
+
+    # Slack
+    "slack-bolt>=1.18.0",
+    "slack-sdk>=3.30.0",
+
+    # WhatsApp
+    "twilio>=9.0.0",
+
+    # Structured Data
+    "asyncpg>=0.29.0",
+    "sqlalchemy[asyncio]>=2.0.0",
+    "alembic>=1.13.0",
+
+    # OpenAI-compatible client (used for DeepSeek via OpenRouter, not for
+    # OpenAI's own API — see agent.py/simple_completion.py's base_url)
+    "openai>=1.30.0",
+
+    # Embeddings (Gemini API, Google AI Studio)
+    "google-genai>=1.0.0",
+
+    # Text Processing
+    "langchain-text-splitters>=0.2.0",
+    "tiktoken>=0.7.0",
+
+    # Google Workspace
+    "google-api-python-client>=2.100.0",
+    "google-auth>=2.25.0",
+    "google-auth-oauthlib>=1.2.0",
+
+    # Document parsing (email attachments, Drive files) — pure-Python, no
+    # system deps, so they build cleanly into the ARM64 image.
+    "pypdf>=4.0.0",
+    "python-docx>=1.1.0",
+    "openpyxl>=3.1.0",
+
+    # Browser agent (autonomy plan Phase 1): Browser Use drives an
+    # in-process Chromium (installed in the image via `playwright install`).
+    "browser-use>=0.13.10,<0.14",  # 1.x changed the Agent/Tools API
+    "playwright>=1.55.0",
+
+    # Notion
+    "notion-client>=2.2.0",
+
+    # Scheduling
+    "apscheduler>=3.10.0",
+
+    # Cache / Message Broker
+    "redis>=5.0.0",
+
+    # Configuration
+    "pydantic-settings>=2.0.0",
+    "pyyaml>=6.0",
+
+    # Observability
+    "structlog>=23.0.0",
+    "prometheus-client>=0.20.0",
+
+    # Retry Logic
+    "tenacity>=8.2.0",
+
+    # Security
+    "cryptography>=41.0.0",
+
+    # HTTP Client
+    "httpx>=0.25.0",
+
+    # ML utilities
+    "scikit-learn>=1.3.0",
+
+    # AWS
+    "boto3>=1.34.0",
+
+    # Vector search (replacing mem0's semantic search — see QdrantStore)
+    "qdrant-client>=1.9.0",
+    # Web search (native, via Tavily) uses the httpx client above directly.
+]
+
+[project.optional-dependencies]
+
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pre-commit>=4.0.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true

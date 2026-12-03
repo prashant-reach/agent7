@@ -1,0 +1,70 @@
+display_information:
+  name: Agent 7
+  description: An AI Chief of Staff for your team
+  background_color: "#1a1a2e"
+  long_description: |
+    Agent 7 is an AI Chief of Staff for your team. It handles email, scheduling,
+    documents, project tracking, and org knowledge with full context about
+    your team. It learns from every interaction and gets smarter over time.
+
+    Commands:
+    - @Agent 7 in any channel to ask questions or request actions
+    - DM Agent 7 for private conversations
+    - /agent7 today — your command center (open items, goals, what changed)
+    - /agent7 changed — what moved since you last looked
+    - /agent7 connect — connect Google Workspace
+    - /agent7 connections — manage your connection
+
+features:
+  app_home:
+    home_tab_enabled: true
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: Agent 7
+    always_online: true
+  slash_commands:
+    - command: /agent7
+      description: Ask Agent 7 anything or manage your connections
+      usage_hint: "[query] or today | changed | connect | connections"
+      should_escape: false
+
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read
+      - chat:write
+      - chat:write.public
+      - im:read
+      - im:write
+      - im:history
+      - mpim:read
+      - mpim:history
+      - channels:read
+      - channels:history
+      - groups:read
+      - groups:history
+      - users:read
+      - users:read.email
+      - team:read
+      - commands
+      - files:read
+      - files:write
+      - reactions:read
+
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_mention
+      - message.im
+      - message.channels
+      - message.groups
+      - message.mpim
+      - app_home_opened
+      - member_joined_channel
+      - reaction_added
+  interactivity:
+    is_enabled: true
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false

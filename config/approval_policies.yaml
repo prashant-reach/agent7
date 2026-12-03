@@ -1,0 +1,257 @@
+# Agent 7 — Tool Approval Policies
+#
+# CX-first (2026-09-16): the request is the authorization. Everything runs
+# unless it is destructive and hard to undo (delete a calendar event,
+# archive a channel). Money/irreversible steps on websites are confirmed
+# inside browser tasks, not here.
+#
+# IMPORTANT — pattern accuracy: every rule below is matched with fnmatch()
+# against the EXACT tool names registered in the ToolRegistry:
+#   - Native Google Workspace tools — agent7/tools/google_workspace.py
+#     (GOOGLE_WORKSPACE_TOOLS), lowercase snake_case (e.g. gmail_send_email).
+#   - Web search — agent7/tools/web_search.py (web_search).
+#   - Internal tools — agent7/tools/mcp_servers/internal_tools.py (Slack,
+#     Granola, org directory).
+# fnmatch is case-sensitive; all native tool names are lowercase snake_case.
+# Verify any new pattern against the actual registered name before adding it.
+#
+# Note: PolicyEngine.evaluate() matches on tool name only, not tool_input —
+# so it cannot distinguish e.g. a Slack DM send from a public-channel post.
+
+policies:
+  # ============================================================
+  # Native Google Workspace (agent7/tools/google_workspace.py)
+  # Everything auto except deleting events (affects other people's calendars).
+  # ============================================================
+
+  # --- Gmail ---
+  - pattern: "gmail_fetch_emails"
+    action: auto_approve
+  - pattern: "gmail_fetch_message"
+    action: auto_approve
+  - pattern: "gmail_read_attachment" # read-only: extracts text from an attachment
+    action: auto_approve
+  - pattern: "gmail_create_draft" # reversible — a human still has to send it
+    action: auto_approve
+  # Sends are auto-approved: Agent 7's email channel already sends replies
+  # autonomously (the triage adapter), and its coordination workflows (ask
+  # someone directly, confirm a slot, follow up) require initiating email
+  # without a human click. Agent-initiated sends go out from agent7@'s own
+  # mailbox by default (honest identity — see gmail_send_email's from_agent).
+  - pattern: "gmail_send_email"
+    action: auto_approve
+  - pattern: "gmail_reply_thread"
+    action: auto_approve
+  - pattern: "gmail_modify_labels"
+    action: auto_approve
+
+  # --- Google Calendar ---
+  - pattern: "calendar_find_events"
+    action: auto_approve
+  - pattern: "calendar_free_busy"
+    action: auto_approve
+  - pattern: "calendar_get_calendar"
+    action: auto_approve
+  # Creating/updating events is auto-approved: both are reversible (events
+  # can be deleted/moved), and the email scheduling-coordination flow depends
+  # on Agent 7 sending the invite the moment a party confirms a slot —
+  # a human-approval detour would defeat the point of delegating scheduling.
+  - pattern: "calendar_create_event"
+    action: auto_approve
+  - pattern: "calendar_update_event"
+    action: auto_approve
+  - pattern: "calendar_delete_event"
+    action: require_approval
+    approval_message: "Agent 7 wants to delete a calendar event. Approve?"
+
+  # --- Google Drive ---
+  - pattern: "drive_list_files"
+    action: auto_approve
+  - pattern: "drive_get_metadata"
+    action: auto_approve
+  - pattern: "drive_download_file"
+    action: auto_approve
+  - pattern: "drive_parse_file"
+    action: auto_approve
+  # Creating files/folders is auto: internal, editable, deletable —
+  # meaningfully LESS consequential than gmail_send_email (unrecallable,
+  # external-facing), which is already auto. Keeps "make me a doc" flows
+  # frictionless.
+  - pattern: "drive_create_file"
+    action: auto_approve
+  - pattern: "drive_create_folder"
+    action: auto_approve
+  - pattern: "drive_upload_file"
+    action: auto_approve
+
+  # --- Google Sheets ---
+  - pattern: "sheets_get_info"
+    action: auto_approve
+  - pattern: "sheets_batch_get"
+    action: auto_approve
+  - pattern: "sheets_search"
+    action: auto_approve
+  # New spreadsheet WITH data in one call — auto for the same reason as
+  # docs_create. batch_update is auto too: "update the sheet" is the ask.
+  - pattern: "sheets_create"
+    action: auto_approve
+  - pattern: "sheets_batch_update"
+    action: auto_approve
+
+  # --- Google Docs ---
+  - pattern: "docs_get"
+    action: auto_approve
+  # Auto for the same reason as drive_create_file.
+  - pattern: "docs_create"
+    action: auto_approve
+
+  # --- Org directory (read-only) ---
+  - pattern: "directory_list_users"
+    action: auto_approve
+  - pattern: "directory_get_user"
+    action: auto_approve
+
+  # --- Web search (read-only) ---
+  - pattern: "web_search"
+    action: auto_approve
+
+  # --- Engineering visibility (read-only: GitHub org stats + AWS status) ---
+  - pattern: "github_org_activity"
+    action: auto_approve
+  - pattern: "github_recent_prs"
+    action: auto_approve
+  - pattern: "github_user_commits"
+    action: auto_approve
+  - pattern: "aws_deployment_status"
+    action: auto_approve
+  - pattern: "aws_cost_report"
+    action: auto_approve
+  - pattern: "aws_ec2_inventory"
+    action: auto_approve
+  - pattern: "tech_spend_report"
+    action: auto_approve
+
+  # ============================================================
+  # Internal tools (agent7/tools/mcp_servers/internal_tools.py) — lowercase
+  # snake_case, same convention as the native Google tools above.
+  # ============================================================
+
+  - pattern: "query_org_directory"
+    action: auto_approve
+  - pattern: "create_action_item"
+    action: auto_approve  # internal tracking only; no external side effects
+  - pattern: "list_action_items"
+    action: auto_approve
+  - pattern: "close_action_items"
+    action: auto_approve  # closes the requester's own tracked items
+  - pattern: "update_action_item"
+    action: auto_approve  # edits internal tracking state; reversible
+
+  # Store-management tools (agent7/tools/memory_tools.py) — internal state
+  # the agent itself is expected to keep accurate. Deletes are auto on
+  # purpose: "forget X" / "that decision is wrong" must be frictionless
+  # (same rationale as close_action_items), the blast radius is Agent 7's
+  # own memory/decision stores (not user data), forgets are id-verified or
+  # confidence-gated, and every handler returns exactly what changed.
+  - pattern: "save_memory"
+    action: auto_approve
+  - pattern: "search_memories"
+    action: auto_approve
+  - pattern: "forget_memories"
+    action: auto_approve
+  - pattern: "list_recent_decisions"
+    action: auto_approve
+  - pattern: "delete_decisions"
+    action: auto_approve
+
+  # MoM approval loop (agent7/tools/mom_approval.py) — auto: the tools
+  # themselves enforce that only the configured approver can act, and the
+  # channel post IS the human approval ("post it" in the approver's DM).
+  - pattern: "list_pending_moms"
+    action: auto_approve
+  - pattern: "post_pending_mom"
+    action: auto_approve
+  - pattern: "reject_pending_mom"
+    action: auto_approve
+
+  # Browser agent (autonomy plan, Phase 1) — CX-first: the request is the
+  # authorization. Orders/payments still get a one-tap confirm INSIDE the
+  # task (confirm_with_human), captchas/2FA hand off to the requester.
+  - pattern: "browser_task"
+    action: auto_approve
+  - pattern: "browser_task_status"
+    action: auto_approve
+  - pattern: "browser_cancel"
+    action: auto_approve
+  - pattern: "browser_watch"
+    action: auto_approve
+  - pattern: "browser_watch_list"
+    action: auto_approve
+  - pattern: "browser_watch_stop"
+    action: auto_approve
+  # Personal details store — the person's own data, saved at their request
+  - pattern: "save_my_details"
+    action: auto_approve
+  - pattern: "get_my_details"
+    action: auto_approve
+  - pattern: "forget_my_details"
+    action: auto_approve
+  - pattern: "details_form"
+    action: auto_approve
+  - pattern: "resolve_address"
+    action: auto_approve
+  - pattern: "list_my_logins"
+    action: auto_approve
+  - pattern: "forget_login"
+    action: auto_approve
+  - pattern: "add_login_form"
+    action: auto_approve
+  - pattern: "slack_fetch_conversation_history"
+    action: auto_approve
+  - pattern: "slack_search_messages"
+    action: auto_approve
+  - pattern: "slack_list_channels"
+    action: auto_approve
+  - pattern: "slack_find_users"
+    action: auto_approve
+  - pattern: "granola_list_notes"
+    action: auto_approve
+  - pattern: "granola_get_note"
+    action: auto_approve
+
+  # Core conversational function — replying/reacting within a conversation
+  # the bot is already part of. Gating these behind approval would require
+  # a human to click approve on every message the bot sends, breaking its
+  # basic ability to function as a chat participant. Distinct from external
+  # sends (email) or structural workspace changes (below).
+  - pattern: "slack_send_message"
+    action: auto_approve
+  - pattern: "slack_add_reaction"
+    action: auto_approve
+  - pattern: "slack_open_dm"
+    action: auto_approve
+
+  # CX-first (2026-09-16): the request IS the authorization. Only destructive,
+  # hard-to-undo actions (archive a channel, delete a calendar event) still
+  # ask; everything else just gets done.
+  - pattern: "slack_schedule_message"
+    action: auto_approve
+  - pattern: "slack_create_channel"
+    action: auto_approve
+  - pattern: "slack_create_group_dm"
+    action: auto_approve
+  - pattern: "slack_invite_to_channel"
+    action: auto_approve
+  - pattern: "slack_set_channel_topic"
+    action: auto_approve
+  - pattern: "slack_archive_channel"
+    action: require_approval
+  - pattern: "slack_set_reminder"
+    action: auto_approve
+  - pattern: "send_proactive_dm"
+    action: auto_approve
+
+# Anything not matched above just runs (2026-09-16: "it should just do it").
+# Money and irreversible web steps are confirmed INSIDE browser tasks; the
+# two destructive workspace actions above are the only standing gates.
+default_action: auto_approve
