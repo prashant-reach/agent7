@@ -1,0 +1,241 @@
+{
+  "demo": {
+    "agent": {
+      "name": "Agent 7",
+      "mark": "7"
+    },
+    "user": {
+      "name": "Maya Okafor",
+      "mark": "MO"
+    },
+    "messages": [
+      {
+        "from": "user",
+        "time": "9:02 AM",
+        "text": "when are Sam and I both free tomorrow? need 30 min"
+      },
+      {
+        "from": "bot",
+        "time": "9:02 AM",
+        "text": "You're both free at 2pm and 4pm tomorrow. 4pm's the cleaner slot, Sam has a hard stop at 2:30. Want me to book it?"
+      },
+      {
+        "from": "user",
+        "time": "9:03 AM",
+        "text": "book 4",
+        "done": true
+      },
+      {
+        "from": "bot",
+        "time": "9:03 AM",
+        "text": "Booked. 4pm tomorrow, invite's out to both of you with a Meet link."
+      },
+      {
+        "from": "user",
+        "time": "9:11 AM",
+        "file": {
+          "name": "northwind-quote.pdf",
+          "kind": "PDF"
+        },
+        "text": "what's the total and when does this expire"
+      },
+      {
+        "from": "bot",
+        "time": "9:11 AM",
+        "text": "€18,400 for 12 months, 40 seats. The quote expires on 19 December. Payment is net 30, and there's a 5% discount if you sign before the 12th."
+      },
+      {
+        "from": "user",
+        "time": "9:12 AM",
+        "text": "ok. fill in their vendor onboarding form with our company details",
+        "done": true
+      },
+      {
+        "from": "bot",
+        "time": "9:12 AM",
+        "text": "On it. It runs in the background, I'll message you when it's submitted."
+      },
+      {
+        "from": "bot",
+        "time": "9:15 AM",
+        "text": "✅ *Done*\nSubmitted Northwind's vendor onboarding form for Acme.\n• Confirmation shown: \"Thanks, we've received your details\"\n• Billing contact entered: Maya Okafor, billing@acme.com\n• Company details taken from what you've saved\n_14 steps · $0.41 · ref bt_4f2a91c0_",
+        "shot": "form"
+      }
+    ]
+  },
+  "files": {
+    "agent": {
+      "name": "Agent 7",
+      "mark": "7"
+    },
+    "user": {
+      "name": "Maya Okafor",
+      "mark": "MO"
+    },
+    "messages": [
+      {
+        "from": "user",
+        "time": "10:26 AM",
+        "shot": "error",
+        "text": "customers are seeing this since morning. this is what the api gives back",
+        "code": "$ curl -s https://api.acme.com/v1/assistant/reply -d @msg.json\n{\n  \"error\": \"rate_limited\",\n  \"status\": 429,\n  \"upstream\": \"model-gateway\",\n  \"retry_after\": 30\n}"
+      },
+      {
+        "from": "bot",
+        "time": "10:27 AM",
+        "text": "The screenshot shows two messages stuck on \"Couldn't send · Tap to retry\" under the banner \"The assistant is temporarily unavailable\". Your API response has the cause: a `429 rate_limited` from `model-gateway`, asking clients to wait 30 seconds.\n\nSo the app isn't broken, the gateway is over its limit and the client isn't backing off. Dana owns that service. Want me to pull her in?"
+      },
+      {
+        "from": "user",
+        "time": "10:31 AM",
+        "text": "yes. also which of these are still open?",
+        "table": [
+          [
+            "Item",
+            "Owner",
+            "Due"
+          ],
+          [
+            "Retry with backoff in the app",
+            "Dana",
+            "Wed"
+          ],
+          [
+            "Raise the gateway limit",
+            "Jordan",
+            "Today"
+          ],
+          [
+            "Status banner copy",
+            "Riley",
+            "Done"
+          ]
+        ]
+      },
+      {
+        "from": "bot",
+        "time": "10:31 AM",
+        "text": "Two are open: the retry with backoff (Dana, Wednesday) and raising the gateway limit (Jordan, today). The banner copy is done.\n\nI've opened a thread with Dana and Jordan with the screenshot and the 429."
+      }
+    ]
+  },
+  "handoff": {
+    "agent": {
+      "name": "Agent 7",
+      "mark": "7"
+    },
+    "user": {
+      "name": "Maya Okafor",
+      "mark": "MO"
+    },
+    "messages": [
+      {
+        "from": "user",
+        "time": "2:40 PM",
+        "text": "order 2 boxes of the blue Pilot V5 pens to the office",
+        "done": true
+      },
+      {
+        "from": "bot",
+        "time": "2:40 PM",
+        "text": "Started. I'll only come back to you for a code or the final go-ahead."
+      },
+      {
+        "from": "bot",
+        "time": "2:42 PM",
+        "text": "*Quick one from me* 🙋\nThe store sent a one-time code to your phone ending in 06 to finish signing in. What is it?\n\n_Reply here and I'll carry on. (ref bt_91c3e7aa)_"
+      },
+      {
+        "from": "user",
+        "time": "2:42 PM",
+        "text": "483920"
+      },
+      {
+        "from": "bot",
+        "time": "2:42 PM",
+        "text": "Got it — continuing."
+      },
+      {
+        "from": "bot",
+        "time": "2:44 PM",
+        "text": "*Ready to go — okay to proceed?* 💳\n2 × Pilot V5 Hi-Tecpoint, blue, box of 12. ₹1,180 total, delivery Thursday to Acme HQ, saved card ending 4411.\n\n_Reply *confirm* to go ahead, or *no* to stop. (ref bt_91c3e7aa)_"
+      },
+      {
+        "from": "user",
+        "time": "2:45 PM",
+        "text": "confirm"
+      },
+      {
+        "from": "bot",
+        "time": "2:46 PM",
+        "text": "✅ *Done*\nOrdered 2 boxes of Pilot V5 pens, arriving Thursday.\n• Order 403-1122-7781\n• ₹1,180 on the card ending 4411\n• Delivering to Acme HQ, 3rd floor\n_19 steps · $0.58 · ref bt_91c3e7aa_",
+        "shot": "order"
+      }
+    ]
+  },
+  "briefing": {
+    "agent": {
+      "name": "Agent 7",
+      "mark": "7"
+    },
+    "user": {
+      "name": "Maya Okafor",
+      "mark": "MO"
+    },
+    "messages": [
+      {
+        "divider": "Today"
+      },
+      {
+        "from": "bot",
+        "time": "9:30 AM",
+        "text": "Morning. Three things today.\n\n*Meetings*\n• 11:00 Northwind check-in with Sam and Dana. They're waiting on the revised quote.\n• 4:00 1:1 with Sam\n\n*Due today*\n• Send the revised quote to Northwind\n• Review Dana's onboarding doc\n\n*Waiting on others*\n• Jordan owes you the Q3 numbers since Tuesday. Want me to nudge him?"
+      },
+      {
+        "from": "user",
+        "time": "9:34 AM",
+        "text": "nudge him. and the quote went out last night",
+        "done": true
+      },
+      {
+        "from": "bot",
+        "time": "9:34 AM",
+        "text": "Nudged Jordan. Closed \"Send the revised quote to Northwind\". I can see your email to them from 9:47pm."
+      },
+      {
+        "from": "user",
+        "time": "9:35 AM",
+        "text": "onboarding doc is half done, blocked on legal",
+        "done": true
+      },
+      {
+        "from": "bot",
+        "time": "9:35 AM",
+        "text": "Updated. \"Review Dana's onboarding doc\" now shows as in progress, blocked on legal."
+      }
+    ]
+  },
+  "rename": {
+    "agent": {
+      "name": "Jarvis",
+      "mark": "J"
+    },
+    "user": {
+      "name": "Maya Okafor",
+      "mark": "MO"
+    },
+    "noComposer": false,
+    "messages": [
+      {
+        "from": "user",
+        "time": "8:58 AM",
+        "text": "hey"
+      },
+      {
+        "from": "bot",
+        "time": "8:58 AM",
+        "text": "Hey. Northwind check-in is at 11, nothing before that."
+      }
+    ]
+  }
+}

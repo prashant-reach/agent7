@@ -1,8 +1,16 @@
 # Agent 7
 
+[![CI](https://github.com/prashant-reach/agent7/actions/workflows/ci.yml/badge.svg)](https://github.com/prashant-reach/agent7/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
+
 An AI Chief of Staff for your team. It lives in Slack, works across email,
 calendar, docs, spreadsheets, GitHub and the open web, and remembers what
 happened last week.
+
+<p align="center">
+  <img src="docs/assets/demo.gif" width="760" alt="A Slack conversation: Agent 7 finds a meeting slot and books it, reads a PDF quote, then fills in a vendor form in a browser and reports back.">
+</p>
 
 You talk to it like a colleague. It does the work instead of describing it:
 books the meeting, updates the sheet, chases the reply, fills in the vendor
@@ -11,6 +19,27 @@ form, writes the minutes, and tells you when something is about to be dropped.
 Agent 7 was built and run in production at a startup before being opened up.
 The comments in the code still carry the dates and incidents that shaped it,
 with names changed.
+
+## What it looks like
+
+The images on this page are recreations of real conversations with invented
+people and data, rendered by `docs/demo/render.py`. The message formats are
+the ones the code produces.
+
+**It reads what you actually send.** Screenshots, code blocks, pasted tables,
+PDFs, Word and Excel files.
+
+<p align="center"><img src="docs/assets/files.png" width="700" alt="Agent 7 reads a screenshot of an error, a pasted API response and a table, and explains the cause."></p>
+
+**It uses a browser, and only interrupts for what it cannot do alone.** A
+one-time code, and a confirmation before money moves.
+
+<p align="center"><img src="docs/assets/handoff.png" width="700" alt="Agent 7 orders office supplies: it asks for a one-time code, asks for confirmation before paying, then reports the order number."></p>
+
+**It keeps track so you do not have to.** A morning briefing, nudges, and
+tasks that close when the work shows up in your email.
+
+<p align="center"><img src="docs/assets/briefing.png" width="700" alt="A morning briefing with meetings, items due today and items waiting on others, followed by task updates."></p>
 
 ## What it does
 
@@ -117,6 +146,8 @@ AGENT7_AGENT_NAME=Jarvis
 That changes the name in every prompt, tool description and Slack message.
 Set the Slack app's display name to match. `agent7` remains the package name
 and the prefix for environment variables.
+
+<p align="center"><img src="docs/assets/rename.png" width="560" alt="The same agent answering as Jarvis."></p>
 
 **Change its voice and rules.** The whole personality lives in
 `config/prompts/system_prompt.md`. Edit it freely.

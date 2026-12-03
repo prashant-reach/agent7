@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent 7 demo scene</title>
+<style>
+  :root {
+    --bg: #1a1d21; --panel: #222529; --line: #35373b; --text: #d1d2d3; --strong: #f8f8f8;
+    --muted: #9b9c9f; --link: #4aa3df; --green: #1f8a65; --chip: #2b2d31;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body { font: 15px/1.47 -apple-system, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif; color: var(--text); }
+  #app { width: 860px; display: flex; flex-direction: column; background: var(--bg); }
+  #app.fixed { height: 600px; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex: none; }
+  header .name { font-weight: 800; color: var(--strong); font-size: 17px; }
+  .badge { font-size: 10px; font-weight: 700; letter-spacing: .04em; color: var(--muted); background: var(--chip); border-radius: 3px; padding: 1px 4px; }
+  #feed { flex: 1; overflow: hidden; padding: 14px 20px 6px; display: flex; flex-direction: column; justify-content: flex-end; }
+  #app:not(.fixed) #feed { justify-content: flex-start; }
+  #app.fixed #feed { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px); mask-image: linear-gradient(to bottom, transparent 0, #000 34px); }
+  .msg { display: flex; gap: 10px; padding: 7px 0; }
+  .avatar { width: 36px; height: 36px; border-radius: 7px; flex: none; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 15px; }
+  .avatar.bot { background: #1f6f6b; font-size: 19px; }
+  .avatar.user { background: #b4532a; }
+  .avatar.sm { width: 24px; height: 24px; font-size: 13px; border-radius: 5px; }
+  .body { min-width: 0; flex: 1; }
+  .meta { display: flex; align-items: baseline; gap: 7px; }
+  .meta .who { font-weight: 800; color: var(--strong); }
+  .meta .time { font-size: 12px; color: var(--muted); }
+  .text { white-space: pre-wrap; word-wrap: break-word; }
+  .text b { color: var(--strong); font-weight: 700; }
+  .text i { color: var(--muted); }
+  .text code { font: 12.5px/1.4 "SF Mono", Menlo, Consolas, monospace; background: var(--chip); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; color: #e8912d; }
+  .text .li { display: block; padding-left: 20px; text-indent: -14px; }
+  pre { font: 12.5px/1.5 "SF Mono", Menlo, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 9px 11px; margin: 5px 0 2px; white-space: pre-wrap; color: var(--text); }
+  .file { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px 9px 10px; margin: 5px 0 3px; background: var(--panel); }
+  .file .ico { width: 34px; height: 34px; border-radius: 6px; background: #c9432f; color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; letter-spacing: .03em; }
+  .file .fn { color: var(--strong); font-weight: 700; font-size: 14px; }
+  .file .ft { color: var(--muted); font-size: 12px; }
+  .shot { margin: 6px 0 3px; width: 300px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #f4f5f7; }
+  .shot .cap { font-size: 12px; color: var(--muted); margin: 6px 0 -2px; }
+  .shot .bar { height: 20px; background: #dfe1e6; display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+  .shot .bar span { width: 6px; height: 6px; border-radius: 50%; background: #aab0ba; }
+  .shot .page { padding: 12px 14px 14px; color: #27303f; font-size: 11px; line-height: 1.45; }
+  .shot .page h4 { margin: 0 0 6px; font-size: 13px; color: #131a26; }
+  .shot .ok { display: inline-block; background: #dff3e6; color: #17663a; border-radius: 4px; padding: 3px 7px; font-weight: 700; margin-bottom: 6px; }
+  .shot .err { background: #fde9e7; color: #a12a1c; border-radius: 4px; padding: 5px 7px; margin-top: 6px; font-weight: 600; }
+  .shot .bubble { background: #e4e7ec; border-radius: 10px; padding: 4px 9px; display: inline-block; margin: 2px 0; }
+  .shot .fail { color: #a12a1c; font-size: 10px; margin: 0 0 4px 4px; }
+  .shot .row { height: 7px; border-radius: 3px; background: #dfe3ea; margin: 5px 0; }
+  table { border-collapse: collapse; margin: 6px 0 3px; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 5px 11px; text-align: left; }
+  th { color: var(--strong); background: var(--panel); font-weight: 700; }
+  .react { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; border: 1px solid #2f5f8a; background: #1d3447; border-radius: 12px; padding: 0 7px; font-size: 12px; color: #9cc8ee; height: 22px; }
+  .btn { display: inline-block; margin-top: 7px; background: var(--green); color: #fff; font-weight: 700; font-size: 13.5px; border-radius: 4px; padding: 6px 12px; }
+  .divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; font-weight: 700; margin: 8px 0 2px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  #typing { height: 22px; padding: 0 20px; font-size: 12px; color: var(--muted); flex: none; }
+  #composer { margin: 0 20px 16px; border: 1px solid #55585d; border-radius: 8px; padding: 11px 13px; color: #7c7e82; flex: none; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div class="avatar bot sm" id="hav"></div><span class="name" id="hname"></span><span class="badge">APP</span></header>
+  <div id="feed"></div>
+  <div id="typing"></div>
+  <div id="composer"></div>
+</div>
+<script>
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function mrkdwn(s) {
+    return esc(s).split("\n").map(line => {
+      let l = line.replace(/`([^`]+)`/g, "<code>$1</code>")
+                  .replace(/\*([^*\n]+)\*/g, "<b>$1</b>")
+                  .replace(/^_(.+)_$/, "<i>$1</i>");
+      return l.startsWith("• ") ? `<span class="li">${l}</span>` : l;
+    }).join("\n").replace(/<\/span>\n/g, "</span>");
+  }
+  const SHOTS = {
+    form: `<div class="bar"><span></span><span></span><span></span></div><div class="page"><h4>Vendor onboarding</h4><div class="ok">Thanks, we've received your details</div><div class="row" style="width:82%"></div><div class="row" style="width:64%"></div><div class="row" style="width:73%"></div></div>`,
+    order: `<div class="bar"><span></span><span></span><span></span></div><div class="page"><h4>Order placed</h4><div class="ok">Arriving Thursday</div><div>Order 403-1122-7781</div><div class="row" style="width:70%"></div><div class="row" style="width:52%"></div></div>`,
+    error: `<div class="page" style="background:#fff"><h4>Assistant</h4><div class="bubble">Benefits of an expert call?</div><div class="fail">Couldn't send · Tap to retry</div><div class="bubble">I want to talk to an expert</div><div class="fail">Couldn't send · Tap to retry</div><div class="err">The assistant is temporarily unavailable</div></div>`,
+  };
+  function render(scene, count) {
+    const A = scene.agent, U = scene.user;
+    document.getElementById("hname").textContent = A.name;
+    document.getElementById("hav").textContent = A.mark;
+    document.getElementById("composer").textContent = "Message " + A.name;
+    const feed = document.getElementById("feed"); feed.innerHTML = "";
+    scene.messages.slice(0, count ?? scene.messages.length).forEach(m => {
+      if (m.divider) { feed.insertAdjacentHTML("beforeend", `<div class="divider">${esc(m.divider)}</div>`); return; }
+      const bot = m.from === "bot";
+      let h = `<div class="msg"><div class="avatar ${bot ? "bot" : "user"}">${bot ? A.mark : U.mark}</div><div class="body">`;
+      h += `<div class="meta"><span class="who">${esc(bot ? A.name : U.name)}</span>${bot ? '<span class="badge">APP</span>' : ""}<span class="time">${m.time}</span></div>`;
+      if (m.file) h += `<div><div class="file"><div class="ico">${m.file.kind}</div><div><div class="fn">${esc(m.file.name)}</div><div class="ft">${m.file.kind}</div></div></div></div>`;
+      if (m.shot && !bot) h += `<div class="shot">${SHOTS[m.shot]}</div>`;
+      if (m.text) h += `<div class="text">${mrkdwn(m.text.replaceAll("{agent}", A.name))}</div>`;
+      if (m.code) h += `<pre>${esc(m.code)}</pre>`;
+      if (m.table) h += "<table>" + m.table.map((r, i) => "<tr>" + r.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("") + "</tr>").join("") + "</table>";
+      if (m.after) h += `<div class="text">${mrkdwn(m.after)}</div>`;
+      if (m.shot && bot) h += `<div class="cap" style="font-size:12px;color:var(--muted);margin-top:6px">browser.png</div><div class="shot">${SHOTS[m.shot]}</div>`;
+      if (m.button) h += `<div class="btn">${esc(m.button)}</div>`;
+      if (m.done) h += `<div><span class="react">✅ 1</span></div>`;
+      feed.insertAdjacentHTML("beforeend", h + "</div></div>");
+    });
+  }
+  window.show = (scene, count, typing, fixed) => {
+    document.getElementById("app").classList.toggle("fixed", !!fixed);
+    render(scene, count);
+    document.getElementById("typing").textContent = typing ? scene.agent.name + " is typing…" : "";
+    document.getElementById("composer").classList.toggle("hidden", !!scene.noComposer);
+  };
+</script>
+</body>
+</html>
